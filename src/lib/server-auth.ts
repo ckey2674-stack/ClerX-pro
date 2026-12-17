@@ -71,42 +71,6 @@ export async function verifyAdminToken(
   }
 }
 
-export async function verifyAdminOrResellerAuth(
-  req: NextRequest
-): Promise<
-  | { role: "admin"; adminId: string }
-  | { role: "reseller"; resellerId: string; authMethod: "jwt" | "api_key" }
-  | { errorResponse: NextResponse }
-> {
-  const apiKeyHeader = req.headers.get("x-api-key")?.trim();
-  const authHeader = req.headers.get("authorization");
-  const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
-
-  if (apiKeyHeader || (bearerToken && bearerToken.startsWith("clerx_"))) {
-    const resAuth = await verifyResellerToken(req, { allowApiKey: true });
-    if ("errorResponse" in resAuth) return resAuth;
-    return { role: "reseller", resellerId: resAuth.resellerId, authMethod: resAuth.authMethod };
-  }
-
-  if (!bearerToken) {
-    return {
-      errorResponse: NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 }),
-    };
-  }
-
-  const adminAuth = await verifyAdminToken(req);
-  if (!("errorResponse" in adminAuth)) {
-    return { role: "admin", adminId: adminAuth.adminId };
-  }
-
-  const resAuth = await verifyResellerToken(req, { allowApiKey: false });
-  if (!("errorResponse" in resAuth)) {
-    return { role: "reseller", resellerId: resAuth.resellerId, authMethod: resAuth.authMethod };
-  }
-
-  return resAuth;
-}
-
 export type ResellerAuthResult =
   | { resellerId: string; authMethod: "jwt" | "api_key" }
   | { errorResponse: NextResponse };
