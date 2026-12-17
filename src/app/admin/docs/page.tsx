@@ -90,15 +90,17 @@ const endpoints: Endpoint[] = [
   },
   {
     method: "GET",
-    path: "/api/update/check/:game",
-    description: "Check for available app updates for a specific game (only returns active updates)",
+    path: "/api/update/check/:game?version=1.2.0",
+    description: "Check for forced app updates for a game by comparing against client versionName (returns updateRequired: false if up to date).",
     response: `{
   "success": true,
   "data": {
     "hasUpdate": true,
-    "version": "1.2.0",
+    "updateRequired": true,
+    "forceUpdate": true,
+    "version": "1.2.1",
     "updateUrl": "https://...",
-    "buttonName": "Download",
+    "buttonName": "Update",
     "changelog": "Bug fixes and improvements"
   }
 }`,
@@ -113,6 +115,76 @@ const endpoints: Endpoint[] = [
     response: `{
   "success": true,
   "message": "Key deactivated successfully"
+}`,
+  },
+  {
+    method: "GET",
+    path: "/api/e2ee/prekey",
+    description: "Fetch Ed25519-signed Server PreKey (SPK) and single-use One-Time PreKey (OPK) for X3DH handshake.",
+    response: `{
+  "success": true,
+  "data": {
+    "v": 1,
+    "spkId": "...",
+    "spkPub": "<64-hex X25519>",
+    "spkExpiresAtMs": 1797570400000,
+    "spkSignature": "<128-hex Ed25519>",
+    "opkId": "...",
+    "opkPub": "<64-hex X25519>",
+    "serverTimeMs": 1797484000000
+  }
+}`,
+  },
+  {
+    method: "POST",
+    path: "/api/e2ee/auth",
+    description: "Signal X3DH + ChaCha20-Poly1305 encrypted authentication returning E2EE-wrapped daemon key, game profile blob, and Ed25519-signed lease.",
+    request: `{
+  "v": 1,
+  "ikPub": "<64-hex>",
+  "ekPub": "<64-hex>",
+  "spkId": "<16-hex>",
+  "opkId": "<16-hex>",
+  "ct": "<base64 ciphertext>",
+  "tag": "<base64 16B tag>"
+}`,
+    response: `{
+  "success": true,
+  "data": {
+    "v": 1,
+    "sessionId": "<32-hex>",
+    "dhPub": "<64-hex>",
+    "pn": 0,
+    "n": 0,
+    "ct": "<base64 ciphertext>",
+    "tag": "<base64 16B tag>"
+  }
+}`,
+  },
+  {
+    method: "POST",
+    path: "/api/e2ee/heartbeat",
+    description: "Double Ratchet DH-stepped session heartbeat returning fresh Ed25519-signed lease or REVOKE if key/credential was paused, reset, or expired.",
+    request: `{
+  "v": 1,
+  "sessionId": "<32-hex>",
+  "dhPub": "<64-hex>",
+  "pn": 1,
+  "n": 0,
+  "ct": "<base64 ciphertext>",
+  "tag": "<base64 16B tag>"
+}`,
+    response: `{
+  "success": true,
+  "data": {
+    "v": 1,
+    "sessionId": "<32-hex>",
+    "dhPub": "<64-hex>",
+    "pn": 1,
+    "n": 0,
+    "ct": "<base64 ciphertext>",
+    "tag": "<base64 16B tag>"
+  }
 }`,
   },
 ];

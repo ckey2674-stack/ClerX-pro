@@ -231,6 +231,74 @@ const ResellerApiKeySchema = new Schema<IResellerApiKey>({
   createdAt: { type: Date, default: Date.now },
 });
 
+export interface IE2eePreKey extends Document {
+  keyId: string;
+  type: "SPK" | "OPK";
+  pubKey: string;
+  privKeyEnc: string;
+  signature: string;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+const E2eePreKeySchema = new Schema<IE2eePreKey>({
+  keyId: { type: String, required: true, unique: true },
+  type: { type: String, enum: ["SPK", "OPK"], required: true, index: true },
+  pubKey: { type: String, required: true },
+  privKeyEnc: { type: String, required: true },
+  signature: { type: String, default: "" },
+  expiresAt: { type: Date, required: true, index: { expires: 0 } },
+  createdAt: { type: Date, default: Date.now },
+});
+
+export interface IAuthSession extends Document {
+  sessionId: string;
+  authType: "key" | "credential";
+  keyId: mongoose.Types.ObjectId | null;
+  credentialId: mongoose.Types.ObjectId | null;
+  deviceId: string;
+  game: "FREE_FIRE" | "BGMI";
+  rootKeyEnc: string;
+  sendChainKeyEnc: string;
+  recvChainKeyEnc: string;
+  serverRatchetPub: string;
+  serverRatchetPrivEnc: string;
+  clientRatchetPub: string;
+  sendMsgNum: number;
+  recvMsgNum: number;
+  prevChainLen: number;
+  profileSha256: string;
+  revoked: boolean;
+  lastHeartbeatAt: Date;
+  leaseExpiresAt: Date;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+const AuthSessionSchema = new Schema<IAuthSession>({
+  sessionId: { type: String, required: true, unique: true },
+  authType: { type: String, enum: ["key", "credential"], required: true },
+  keyId: { type: Schema.Types.ObjectId, ref: "Key", default: null },
+  credentialId: { type: Schema.Types.ObjectId, ref: "UserCredential", default: null },
+  deviceId: { type: String, required: true, index: true },
+  game: { type: String, enum: ["FREE_FIRE", "BGMI"], required: true },
+  rootKeyEnc: { type: String, required: true },
+  sendChainKeyEnc: { type: String, required: true },
+  recvChainKeyEnc: { type: String, required: true },
+  serverRatchetPub: { type: String, required: true },
+  serverRatchetPrivEnc: { type: String, required: true },
+  clientRatchetPub: { type: String, required: true },
+  sendMsgNum: { type: Number, default: 0 },
+  recvMsgNum: { type: Number, default: 0 },
+  prevChainLen: { type: Number, default: 0 },
+  profileSha256: { type: String, required: true },
+  revoked: { type: Boolean, default: false },
+  lastHeartbeatAt: { type: Date, default: Date.now },
+  leaseExpiresAt: { type: Date, required: true },
+  expiresAt: { type: Date, required: true, index: { expires: 0 } },
+  createdAt: { type: Date, default: Date.now },
+});
+
 export const Admin = mongoose.models.Admin || mongoose.model<IAdmin>("Admin", AdminSchema);
 export const Reseller = mongoose.models.Reseller || mongoose.model<IReseller>("Reseller", ResellerSchema);
 export const Key = mongoose.models.Key || mongoose.model<IKey>("Key", KeySchema);
@@ -248,3 +316,7 @@ export const BackupHistory =
 export const ResellerApiKey =
   mongoose.models.ResellerApiKey ||
   mongoose.model<IResellerApiKey>("ResellerApiKey", ResellerApiKeySchema);
+export const E2eePreKey =
+  mongoose.models.E2eePreKey || mongoose.model<IE2eePreKey>("E2eePreKey", E2eePreKeySchema);
+export const AuthSession =
+  mongoose.models.AuthSession || mongoose.model<IAuthSession>("AuthSession", AuthSessionSchema);

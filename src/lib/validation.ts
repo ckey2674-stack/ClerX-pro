@@ -97,6 +97,55 @@ export const credentialCheckInputSchema = z.object({
   game: gameSchema,
 });
 
+export const e2eeAuthEnvelopeSchema = z.object({
+  v: z.literal(1),
+  ikPub: z.string().regex(/^[0-9a-fA-F]{64}$/),
+  ekPub: z.string().regex(/^[0-9a-fA-F]{64}$/),
+  spkId: z.string().regex(/^[0-9a-fA-F]{16}$/),
+  opkId: z.string().regex(/^[0-9a-fA-F]{16}$/),
+  ct: z.string().min(1).max(8192),
+  tag: z.string().min(1).max(64),
+});
+
+export const e2eeRatchetEnvelopeSchema = z.object({
+  v: z.literal(1),
+  sessionId: z.string().regex(/^[0-9a-fA-F]{32}$/),
+  dhPub: z.string().regex(/^[0-9a-fA-F]{64}$/),
+  pn: z.number().int().min(0),
+  n: z.number().int().min(0),
+  ct: z.string().min(1).max(8192),
+  tag: z.string().min(1).max(64),
+});
+
+export const e2eeAuthPlaintextSchema = z.discriminatedUnion("authType", [
+  z.object({
+    authType: z.literal("key"),
+    key: z.string().trim().min(1).max(128),
+    deviceId: z.string().trim().min(8).max(256),
+    game: gameSchema,
+    appVersion: z.string().trim().min(1).max(32),
+    clientNonce: z.string().regex(/^[0-9a-fA-F]{32}$/),
+  }),
+  z.object({
+    authType: z.literal("credential"),
+    username: z.string().trim().min(1).max(128),
+    password: z.string().min(1).max(256),
+    deviceId: z.string().trim().min(8).max(256),
+    game: gameSchema,
+    appVersion: z.string().trim().min(1).max(32),
+    clientNonce: z.string().regex(/^[0-9a-fA-F]{32}$/),
+  }),
+]);
+
+export const e2eeSessionPlaintextSchema = z.object({
+  sessionId: z.string().regex(/^[0-9a-fA-F]{32}$/),
+  deviceId: z.string().trim().min(8).max(256),
+  action: z.enum(["HEARTBEAT", "LOGOUT"]),
+  appVersion: z.string().trim().min(1).max(32).optional(),
+  daemonHits: z.number().int().min(0).optional(),
+  clientUptimeSec: z.number().int().min(0).optional(),
+});
+
 export function validateObjectId(id: string, label = "ID"): NextResponse | null {
   if (!mongoose.isValidObjectId(id)) {
     return NextResponse.json({ success: false, error: `Invalid ${label}` }, { status: 400 });
