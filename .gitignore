@@ -1,6 +1,9 @@
 node_modules
+.next
 dist
+out
 .DS_Store
-server/public
-vite.config.ts.*
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
 *.tar.gz

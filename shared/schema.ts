@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRODUCTS, DEFAULT_PRODUCT } from "./pricing";
 
 // Admin Schema
 export const adminSchema = z.object({
@@ -38,6 +39,7 @@ export const keySchema = z.object({
   _id: z.string(),
   resellerId: z.string(),
   keyValue: z.string(),
+  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
   game: z.enum(["FREE_FIRE", "BGMI"]),
   deviceLimit: z.number().min(1).max(2),
   expiryDays: z.number(),
@@ -48,12 +50,14 @@ export const keySchema = z.object({
   isActive: z.boolean().default(true),
   isPaused: z.boolean().default(false),
   pausedAt: z.date().nullable().optional(),
+  lastResetAt: z.date().nullable().optional(),
 });
 
 export const insertKeySchema = z.object({
-  game: z.enum(["FREE_FIRE", "BGMI"]),
-  deviceLimit: z.number().min(1).max(2),
-  expiryDays: z.number(),
+  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
+  game: z.literal("FREE_FIRE"),
+  deviceLimit: z.literal(1),
+  expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
   numberOfKeys: z.number().min(1).max(100).default(1),
   customKey: z.string().optional(),
 });
@@ -67,6 +71,7 @@ export const userCredentialSchema = z.object({
   resellerId: z.string(),
   username: z.string(),
   password: z.string(),
+  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
   game: z.enum(["FREE_FIRE", "BGMI"]),
   deviceLimit: z.number().min(1).max(2),
   expiryDays: z.number(),
@@ -77,12 +82,14 @@ export const userCredentialSchema = z.object({
   isActive: z.boolean().default(true),
   isPaused: z.boolean().default(false),
   pausedAt: z.date().nullable().optional(),
+  lastResetAt: z.date().nullable().optional(),
 });
 
 export const insertUserCredentialSchema = z.object({
-  game: z.enum(["FREE_FIRE", "BGMI"]),
-  deviceLimit: z.number().min(1).max(2),
-  expiryDays: z.number(),
+  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
+  game: z.literal("FREE_FIRE"),
+  deviceLimit: z.literal(1),
+  expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
   numberOfCredentials: z.number().min(1).max(100).default(1),
   customUsername: z.string().optional(),
   customPassword: z.string().optional(),
