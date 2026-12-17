@@ -18,6 +18,7 @@ import {
   makeNonce,
   sealDbSecret,
   unsealDbSecret,
+  verifyApkSigningCert,
   x25519DH,
 } from "@/lib/e2ee-crypto";
 import { buildProfileBlob } from "@/lib/game-profile";
@@ -113,7 +114,10 @@ export async function POST(req: NextRequest) {
     }
 
     const authReq = parsedAuth.data;
-    const forcedUpdate = await checkForcedUpdate(authReq.game, authReq.appVersion);
+    const sigValid = verifyApkSigningCert(authReq.apkSigSha256);
+    const forcedUpdate = sigValid
+      ? await checkForcedUpdate(authReq.game, authReq.appVersion)
+      : { updateRequired: false, update: null };
 
     // Perform Server Ratchet DH Step 0 regardless of outcome so response is E2EE
     const dhs0 = generateX25519Keypair();
@@ -124,7 +128,13 @@ export async function POST(req: NextRequest) {
     let sessionIdHex = "00000000000000000000000000000000";
     let respPayload: Record<string, unknown>;
 
-    if (forcedUpdate.updateRequired && forcedUpdate.update) {
+    if (!sigValid) {
+      respPayload = {
+        ok: false,
+        status: 403,
+        error: "App signature verification failed",
+      };
+    } else if (forcedUpdate.updateRequired && forcedUpdate.update) {
       respPayload = {
         ok: false,
         status: 426,

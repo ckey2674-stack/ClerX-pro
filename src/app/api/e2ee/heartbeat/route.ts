@@ -13,6 +13,7 @@ import {
   makeNonce,
   sealDbSecret,
   unsealDbSecret,
+  verifyApkSigningCert,
   x25519DH,
 } from "@/lib/e2ee-crypto";
 import { checkForcedUpdate } from "@/lib/app-update";
@@ -89,12 +90,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Invalid heartbeat payload" }, { status: 400 });
     }
 
-    // Re-check forced app update (if appVersion sent) and live license status in MongoDB
-    const forcedUpdate = parsedPayload.data.appVersion
-      ? await checkForcedUpdate(session.game, parsedPayload.data.appVersion)
-      : { updateRequired: false, update: null };
+    // Re-check APK signing cert, forced app update, and live license status in MongoDB
+    const sigValid = verifyApkSigningCert(parsedPayload.data.apkSigSha256);
+    const forcedUpdate =
+      sigValid && parsedPayload.data.appVersion
+        ? await checkForcedUpdate(session.game, parsedPayload.data.appVersion)
+        : { updateRequired: false, update: null };
 
-    const liveStatus = forcedUpdate.updateRequired
+    const liveStatus = !sigValid
+      ? { ok: false as const, reason: "App integrity verification failed" }
+      : forcedUpdate.updateRequired
       ? { ok: false as const, reason: `Update required (v${forcedUpdate.update?.version})` }
       : await verifyActiveSessionLicense({
           authType: session.authType,

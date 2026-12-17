@@ -124,6 +124,7 @@ export const e2eeAuthPlaintextSchema = z.discriminatedUnion("authType", [
     deviceId: z.string().trim().min(8).max(256),
     game: gameSchema,
     appVersion: z.string().trim().min(1).max(32),
+    apkSigSha256: z.string().regex(/^[0-9a-fA-F]{64}$/),
     clientNonce: z.string().regex(/^[0-9a-fA-F]{32}$/),
   }),
   z.object({
@@ -133,6 +134,7 @@ export const e2eeAuthPlaintextSchema = z.discriminatedUnion("authType", [
     deviceId: z.string().trim().min(8).max(256),
     game: gameSchema,
     appVersion: z.string().trim().min(1).max(32),
+    apkSigSha256: z.string().regex(/^[0-9a-fA-F]{64}$/),
     clientNonce: z.string().regex(/^[0-9a-fA-F]{32}$/),
   }),
 ]);
@@ -142,6 +144,7 @@ export const e2eeSessionPlaintextSchema = z.object({
   deviceId: z.string().trim().min(8).max(256),
   action: z.enum(["HEARTBEAT", "LOGOUT"]),
   appVersion: z.string().trim().min(1).max(32).optional(),
+  apkSigSha256: z.string().regex(/^[0-9a-fA-F]{64}$/).optional(),
   daemonHits: z.number().int().min(0).optional(),
   clientUptimeSec: z.number().int().min(0).optional(),
 });

@@ -10,6 +10,7 @@ import {
   hkdfSync,
   randomBytes,
   sign as cryptoSign,
+  timingSafeEqual,
   verify as cryptoVerify,
 } from "crypto";
 
@@ -28,6 +29,15 @@ function readHex32Env(name: string): Buffer {
 
 export function getDaemonBinKey(): Buffer {
   return readHex32Env("DAEMON_BIN_KEY");
+}
+
+export function verifyApkSigningCert(apkSigSha256: string | undefined): boolean {
+  if (!apkSigSha256 || !/^[0-9a-fA-F]{64}$/.test(apkSigSha256)) {
+    return false;
+  }
+  const expected = readHex32Env("APK_SIGNING_CERT_SHA256");
+  const actual = Buffer.from(apkSigSha256, "hex");
+  return actual.length === 32 && timingSafeEqual(actual, expected);
 }
 
 function getServerX25519Priv(): Buffer {
