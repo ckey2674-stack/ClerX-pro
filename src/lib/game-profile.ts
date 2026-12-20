@@ -124,6 +124,15 @@ const FREE_FIRE_PROFILE_11351 = {
     "BoxCollider", // 15: cls_box_col
     "GameObject", // 16: cls_game_object
   ],
+  // Extended aim-rotation & PRI state offsets ("AIM2" trailer)
+  aimExtFields: {
+    playerAimRot: 0x68Cn,
+    playerAuxAimRot: 0x6A8n,
+    playerIsAuxAiming: 0x6C8n,
+    playerMainCamTf: 0x460n,
+    priIdxIsSighting: 0x0C,
+    priIdxIsFiring: 0x15,
+  },
 } as const;
 
 export function buildProfileBlob(game: "FREE_FIRE" | "BGMI"): {
@@ -167,6 +176,17 @@ export function buildProfileBlob(game: "FREE_FIRE" | "BGMI"): {
     lb.writeUInt16LE(sb.length, 0);
     parts.push(lb, sb);
   }
+
+  // Optional "AIM2" extension trailer (44 bytes)
+  const extBuf = Buffer.alloc(44);
+  extBuf.writeUInt32LE(0x324D4941, 0); // "AIM2" LE
+  extBuf.writeBigUInt64LE(p.aimExtFields.playerAimRot, 4);
+  extBuf.writeBigUInt64LE(p.aimExtFields.playerAuxAimRot, 12);
+  extBuf.writeBigUInt64LE(p.aimExtFields.playerIsAuxAiming, 20);
+  extBuf.writeBigUInt64LE(p.aimExtFields.playerMainCamTf, 28);
+  extBuf.writeUInt32LE(p.aimExtFields.priIdxIsSighting >>> 0, 36);
+  extBuf.writeUInt32LE(p.aimExtFields.priIdxIsFiring >>> 0, 40);
+  parts.push(extBuf);
 
   const blob = Buffer.concat(parts);
   return {
