@@ -592,17 +592,17 @@ function ResellerKeysContent() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                        <div className="flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground">User:</span>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="text-xs text-muted-foreground shrink-0">User:</span>
                           <code
                             className={`text-sm font-mono truncate ${isPaused ? "text-yellow-600" : "text-primary"}`}
                           >
                             {cred.username}
                           </code>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground">Pass:</span>
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="text-xs text-muted-foreground shrink-0">Pass:</span>
                           <code
                             className={`text-sm font-mono truncate ${isPaused ? "text-yellow-600" : "text-primary"}`}
                           >
@@ -731,15 +731,15 @@ function ResellerKeysContent() {
 
       {/* Key Dialogs */}
       <Dialog open={deleteKeyDialog?.open} onOpenChange={(open) => !open && setDeleteKeyDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Delete Key</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete this key? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <code className="text-sm font-mono p-2 bg-muted rounded block text-center">
+          <div className="py-2 min-w-0">
+            <code className="text-sm font-mono p-2.5 bg-muted rounded-lg block text-center break-all">
               {deleteKeyDialog?.keyValue}
             </code>
           </div>
@@ -760,15 +760,15 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={resetKeyDialog?.open} onOpenChange={(open) => !open && setResetKeyDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Reset Key HWID</DialogTitle>
             <DialogDescription>
               This removes {resetKeyDialog?.deviceCount || 0} device binding(s). You can reset this key once every 24 hours.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <code className="text-sm font-mono p-2 bg-muted rounded block text-center">
+          <div className="py-2 min-w-0">
+            <code className="text-sm font-mono p-2.5 bg-muted rounded-lg block text-center break-all">
               {resetKeyDialog?.keyValue}
             </code>
           </div>
@@ -789,8 +789,8 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={resetAllKeysDialog} onOpenChange={setResetAllKeysDialog}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Reset Eligible Keys</DialogTitle>
             <DialogDescription>
               This removes device bindings from all your keys not reset in the last 24 hours ({resettableKeys.length} eligible).
@@ -817,69 +817,108 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={keyDetailsDialog?.open} onOpenChange={(open) => !open && setKeyDetailsDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Key Details</DialogTitle>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
+            <DialogTitle className="text-base sm:text-lg">Key Details</DialogTitle>
           </DialogHeader>
           {keyDetailsDialog?.key && (
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs text-muted-foreground">Key Value</p>
-                <code className="text-sm font-mono text-primary break-all">
-                  {keyDetailsDialog.key.keyValue}
-                </code>
+            <div className="space-y-3.5 min-w-0">
+              <div className="rounded-lg bg-muted/40 border border-border/60 p-3 min-w-0">
+                <p className="text-[11px] text-muted-foreground mb-1">Key Value</p>
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <code className="text-sm font-mono text-primary break-all min-w-0">
+                    {keyDetailsDialog.key.keyValue}
+                  </code>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 shrink-0"
+                    onClick={() => copyItem(keyDetailsDialog.key.keyValue)}
+                    title="Copy Key"
+                  >
+                    {copiedItem === keyDetailsDialog.key.keyValue ? (
+                      <FiCheck className="h-3.5 w-3.5 text-green-500" />
+                    ) : (
+                      <FiCopy className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </div>
               </div>
               <Separator />
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Product</p>
-                  <p className="text-sm font-medium">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 min-w-0">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Product</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {keyDetailsDialog.key.product || "ClerX Pro root"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Game</p>
-                  <p className="text-sm font-medium">{keyDetailsDialog.key.game}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Expiry Days</p>
-                  <p className="text-sm font-medium">{keyDetailsDialog.key.expiryDays}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Device Limit</p>
-                  <p className="text-sm font-medium">{keyDetailsDialog.key.deviceLimit}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Devices Used</p>
-                  <p className="text-sm font-medium">
-                    {keyDetailsDialog.key.deviceIds?.length || 0}
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Game</p>
+                  <p className="text-xs sm:text-sm font-medium break-all">
+                    {keyDetailsDialog.key.game}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Status</p>
-                  <p className="text-sm font-medium">{getStatus(keyDetailsDialog.key)}</p>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Expiry Days</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {keyDetailsDialog.key.expiryDays}d
+                  </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Created</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Device Limit</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {keyDetailsDialog.key.deviceLimit}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Devices Used</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {keyDetailsDialog.key.deviceIds?.length || 0} / {keyDetailsDialog.key.deviceLimit}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Status</p>
+                  <Badge
+                    variant={
+                      getStatus(keyDetailsDialog.key) === "active"
+                        ? "default"
+                        : getStatus(keyDetailsDialog.key) === "unused"
+                          ? "secondary"
+                          : getStatus(keyDetailsDialog.key) === "paused"
+                            ? "outline"
+                            : "destructive"
+                    }
+                    className={`mt-0.5 text-[11px] ${
+                      getStatus(keyDetailsDialog.key) === "paused"
+                        ? "bg-yellow-500/20 text-yellow-600 border-yellow-500/30"
+                        : ""
+                    }`}
+                  >
+                    {getStatus(keyDetailsDialog.key).charAt(0).toUpperCase() +
+                      getStatus(keyDetailsDialog.key).slice(1)}
+                  </Badge>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Created</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(keyDetailsDialog.key.createdAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Activated</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Activated</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(keyDetailsDialog.key.activatedAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Expires</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Expires</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(keyDetailsDialog.key.expiresAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Last Reset</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Last Reset</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(keyDetailsDialog.key.lastResetAt)}
                   </p>
                 </div>
@@ -887,16 +926,31 @@ function ResellerKeysContent() {
               {keyDetailsDialog.key.deviceIds && keyDetailsDialog.key.deviceIds.length > 0 && (
                 <>
                   <Separator />
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-2">Registered Devices</p>
-                    <div className="space-y-1">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-muted-foreground mb-1.5">Registered Devices</p>
+                    <div className="space-y-1.5 min-w-0">
                       {keyDetailsDialog.key.deviceIds.map((deviceId, idx) => (
-                        <code
+                        <div
                           key={idx}
-                          className="text-xs font-mono p-1 bg-muted rounded block truncate"
+                          className="flex items-start justify-between gap-2 p-2 bg-muted/60 rounded-lg border border-border/50 min-w-0"
                         >
-                          {deviceId}
-                        </code>
+                          <code className="text-[11px] font-mono break-all whitespace-normal leading-relaxed text-foreground/90 min-w-0 flex-1">
+                            {deviceId}
+                          </code>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 shrink-0"
+                            onClick={() => copyItem(deviceId)}
+                            title="Copy Device ID"
+                          >
+                            {copiedItem === deviceId ? (
+                              <FiCheck className="h-3 w-3 text-green-500" />
+                            ) : (
+                              <FiCopy className="h-3 w-3" />
+                            )}
+                          </Button>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -909,15 +963,15 @@ function ResellerKeysContent() {
 
       {/* Credential Dialogs */}
       <Dialog open={deleteCredDialog?.open} onOpenChange={(open) => !open && setDeleteCredDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Delete Credential</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete this credential? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <code className="text-sm font-mono p-2 bg-muted rounded block text-center">
+          <div className="py-2 min-w-0">
+            <code className="text-sm font-mono p-2.5 bg-muted rounded-lg block text-center break-all">
               {deleteCredDialog?.username}
             </code>
           </div>
@@ -942,15 +996,15 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={resetCredDialog?.open} onOpenChange={(open) => !open && setResetCredDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Reset Credential HWID</DialogTitle>
             <DialogDescription>
               This removes {resetCredDialog?.deviceCount || 0} device binding(s). You can reset this credential once every 24 hours.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <code className="text-sm font-mono p-2 bg-muted rounded block text-center">
+          <div className="py-2 min-w-0">
+            <code className="text-sm font-mono p-2.5 bg-muted rounded-lg block text-center break-all">
               {resetCredDialog?.username}
             </code>
           </div>
@@ -971,8 +1025,8 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={resetAllCredsDialog} onOpenChange={setResetAllCredsDialog}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
             <DialogTitle>Reset Eligible Credentials</DialogTitle>
             <DialogDescription>
               This removes device bindings from all your credentials not reset in the last 24 hours ({resettableCreds.length} eligible).
@@ -1003,75 +1057,124 @@ function ResellerKeysContent() {
       </Dialog>
 
       <Dialog open={credDetailsDialog?.open} onOpenChange={(open) => !open && setCredDetailsDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-md rounded-lg">
-          <DialogHeader>
-            <DialogTitle>Credential Details</DialogTitle>
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[85vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 rounded-xl">
+          <DialogHeader className="text-left pr-8">
+            <DialogTitle className="text-base sm:text-lg">Credential Details</DialogTitle>
           </DialogHeader>
           {credDetailsDialog?.credential && (
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs text-muted-foreground">Username</p>
-                <code className="text-sm font-mono text-primary break-all">
-                  {credDetailsDialog.credential.username}
-                </code>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Password</p>
-                <code className="text-sm font-mono text-primary break-all">
-                  {credDetailsDialog.credential.password}
-                </code>
+            <div className="space-y-3.5 min-w-0">
+              <div className="rounded-lg bg-muted/40 border border-border/60 p-3 space-y-2 min-w-0">
+                <div className="flex items-start justify-between gap-2 min-w-0">
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-muted-foreground">Username</p>
+                      <code className="text-sm font-mono text-primary break-all">
+                        {credDetailsDialog.credential.username}
+                      </code>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-muted-foreground">Password</p>
+                      <code className="text-sm font-mono text-primary break-all">
+                        {credDetailsDialog.credential.password}
+                      </code>
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 shrink-0"
+                    onClick={() =>
+                      copyItem(
+                        `${credDetailsDialog.credential.username}:${credDetailsDialog.credential.password}`
+                      )
+                    }
+                    title="Copy Credentials"
+                  >
+                    {copiedItem ===
+                    `${credDetailsDialog.credential.username}:${credDetailsDialog.credential.password}` ? (
+                      <FiCheck className="h-3.5 w-3.5 text-green-500" />
+                    ) : (
+                      <FiCopy className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
+                </div>
               </div>
               <Separator />
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Product</p>
-                  <p className="text-sm font-medium">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 min-w-0">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Product</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {credDetailsDialog.credential.product || "ClerX Pro root"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Game</p>
-                  <p className="text-sm font-medium">{credDetailsDialog.credential.game}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Expiry Days</p>
-                  <p className="text-sm font-medium">{credDetailsDialog.credential.expiryDays}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Device Limit</p>
-                  <p className="text-sm font-medium">{credDetailsDialog.credential.deviceLimit}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Devices Used</p>
-                  <p className="text-sm font-medium">
-                    {credDetailsDialog.credential.deviceIds?.length || 0}
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Game</p>
+                  <p className="text-xs sm:text-sm font-medium break-all">
+                    {credDetailsDialog.credential.game}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Status</p>
-                  <p className="text-sm font-medium">{getStatus(credDetailsDialog.credential)}</p>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Expiry Days</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {credDetailsDialog.credential.expiryDays}d
+                  </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Created</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Device Limit</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {credDetailsDialog.credential.deviceLimit}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Devices Used</p>
+                  <p className="text-xs sm:text-sm font-medium">
+                    {credDetailsDialog.credential.deviceIds?.length || 0} /{" "}
+                    {credDetailsDialog.credential.deviceLimit}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Status</p>
+                  <Badge
+                    variant={
+                      getStatus(credDetailsDialog.credential) === "active"
+                        ? "default"
+                        : getStatus(credDetailsDialog.credential) === "unused"
+                          ? "secondary"
+                          : getStatus(credDetailsDialog.credential) === "paused"
+                            ? "outline"
+                            : "destructive"
+                    }
+                    className={`mt-0.5 text-[11px] ${
+                      getStatus(credDetailsDialog.credential) === "paused"
+                        ? "bg-yellow-500/20 text-yellow-600 border-yellow-500/30"
+                        : ""
+                    }`}
+                  >
+                    {getStatus(credDetailsDialog.credential).charAt(0).toUpperCase() +
+                      getStatus(credDetailsDialog.credential).slice(1)}
+                  </Badge>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Created</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(credDetailsDialog.credential.createdAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Activated</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Activated</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(credDetailsDialog.credential.activatedAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Expires</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Expires</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(credDetailsDialog.credential.expiresAt)}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Last Reset</p>
-                  <p className="text-sm font-medium">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted-foreground">Last Reset</p>
+                  <p className="text-xs sm:text-sm font-medium break-words">
                     {formatDateTime(credDetailsDialog.credential.lastResetAt)}
                   </p>
                 </div>
@@ -1080,16 +1183,31 @@ function ResellerKeysContent() {
                 credDetailsDialog.credential.deviceIds.length > 0 && (
                   <>
                     <Separator />
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-2">Registered Devices</p>
-                      <div className="space-y-1">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-muted-foreground mb-1.5">Registered Devices</p>
+                      <div className="space-y-1.5 min-w-0">
                         {credDetailsDialog.credential.deviceIds.map((deviceId, idx) => (
-                          <code
+                          <div
                             key={idx}
-                            className="text-xs font-mono p-1 bg-muted rounded block truncate"
+                            className="flex items-start justify-between gap-2 p-2 bg-muted/60 rounded-lg border border-border/50 min-w-0"
                           >
-                            {deviceId}
-                          </code>
+                            <code className="text-[11px] font-mono break-all whitespace-normal leading-relaxed text-foreground/90 min-w-0 flex-1">
+                              {deviceId}
+                            </code>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 shrink-0"
+                              onClick={() => copyItem(deviceId)}
+                              title="Copy Device ID"
+                            >
+                              {copiedItem === deviceId ? (
+                                <FiCheck className="h-3 w-3 text-green-500" />
+                              ) : (
+                                <FiCopy className="h-3 w-3" />
+                              )}
+                            </Button>
+                          </div>
                         ))}
                       </div>
                     </div>
