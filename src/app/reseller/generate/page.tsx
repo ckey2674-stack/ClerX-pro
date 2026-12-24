@@ -437,7 +437,15 @@ function ResellerGenerateContent() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Product</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            keyForm.setValue("game", val === "ClerX Evo" ? "EVO_REBORN" : "FREE_FIRE", {
+                              shouldValidate: true,
+                            });
+                          }}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger className="h-11" data-testid="select-product">
                               <SelectValue placeholder="Select product" />
@@ -451,6 +459,9 @@ function ResellerGenerateContent() {
                             ))}
                           </SelectContent>
                         </Select>
+                        <FormDescription className="text-xs">
+                          ClerX Pro root → FREE FIRE · ClerX Evo → EVO REBORN
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -465,7 +476,11 @@ function ResellerGenerateContent() {
                         <Select
                           onValueChange={(val) => {
                             field.onChange(val);
-                            keyForm.setValue("product", val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root");
+                            keyForm.setValue(
+                              "product",
+                              val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root",
+                              { shouldValidate: true }
+                            );
                           }}
                           value={field.value}
                         >
@@ -663,7 +678,17 @@ function ResellerGenerateContent() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Product</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            credentialForm.setValue(
+                              "game",
+                              val === "ClerX Evo" ? "EVO_REBORN" : "FREE_FIRE",
+                              { shouldValidate: true }
+                            );
+                          }}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger className="h-11" data-testid="select-cred-product">
                               <SelectValue placeholder="Select product" />
@@ -677,6 +702,9 @@ function ResellerGenerateContent() {
                             ))}
                           </SelectContent>
                         </Select>
+                        <FormDescription className="text-xs">
+                          ClerX Pro root → FREE FIRE · ClerX Evo → EVO REBORN
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -691,7 +719,11 @@ function ResellerGenerateContent() {
                         <Select
                           onValueChange={(val) => {
                             field.onChange(val);
-                            credentialForm.setValue("product", val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root");
+                            credentialForm.setValue(
+                              "product",
+                              val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root",
+                              { shouldValidate: true }
+                            );
                           }}
                           value={field.value}
                         >

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PRODUCTS, DEFAULT_PRODUCT } from "./pricing";
+import { PRODUCTS, DEFAULT_PRODUCT, GAME_PRODUCT_MAP } from "./pricing";
 
 // Admin Schema
 export const adminSchema = z.object({
@@ -56,14 +56,19 @@ export const keySchema = z.object({
   lastResetAt: z.date().nullable().optional(),
 });
 
-export const insertKeySchema = z.object({
-  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
-  deviceLimit: z.literal(1),
-  expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
-  numberOfKeys: z.number().min(1).max(100).default(1),
-  customKey: z.string().optional(),
-});
+export const insertKeySchema = z
+  .object({
+    product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
+    game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
+    deviceLimit: z.literal(1),
+    expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
+    numberOfKeys: z.number().min(1).max(100).default(1),
+    customKey: z.string().optional(),
+  })
+  .refine((data) => data.product === GAME_PRODUCT_MAP[data.game], {
+    message: "Selected product does not match the selected game",
+    path: ["product"],
+  });
 
 export type Key = z.infer<typeof keySchema>;
 export type InsertKey = z.infer<typeof insertKeySchema>;
@@ -88,15 +93,20 @@ export const userCredentialSchema = z.object({
   lastResetAt: z.date().nullable().optional(),
 });
 
-export const insertUserCredentialSchema = z.object({
-  product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
-  deviceLimit: z.literal(1),
-  expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
-  numberOfCredentials: z.number().min(1).max(100).default(1),
-  customUsername: z.string().optional(),
-  customPassword: z.string().optional(),
-});
+export const insertUserCredentialSchema = z
+  .object({
+    product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
+    game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
+    deviceLimit: z.literal(1),
+    expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
+    numberOfCredentials: z.number().min(1).max(100).default(1),
+    customUsername: z.string().optional(),
+    customPassword: z.string().optional(),
+  })
+  .refine((data) => data.product === GAME_PRODUCT_MAP[data.game], {
+    message: "Selected product does not match the selected game",
+    path: ["product"],
+  });
 
 export type UserCredential = z.infer<typeof userCredentialSchema>;
 export type InsertUserCredential = z.infer<typeof insertUserCredentialSchema>;

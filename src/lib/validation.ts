@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_CREDITS } from "@/lib/db/models";
-import { PRODUCTS, DEFAULT_PRODUCT, CREDIT_VALUE_INR, roundCredits } from "@shared/pricing";
+import { PRODUCTS, DEFAULT_PRODUCT, CREDIT_VALUE_INR, GAME_PRODUCT_MAP, roundCredits } from "@shared/pricing";
 
 import { GAMES, type GameType } from "@shared/schema";
 
@@ -33,24 +33,54 @@ export const banInputSchema = z.object({
   ban: z.boolean(),
 });
 
-export const generateKeysInputSchema = z.object({
-  product: productSchema,
-  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
-  deviceLimit: z.literal(1),
-  expiryDays: expiryDaysPlanSchema,
-  numberOfKeys: z.number().int().min(1).max(100).default(1),
-  customKey: z.string().trim().min(1).max(128).optional().or(z.literal("")),
-});
+export const generateKeysInputSchema = z
+  .object({
+    product: z.enum(PRODUCTS).optional(),
+    game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
+    deviceLimit: z.literal(1),
+    expiryDays: expiryDaysPlanSchema,
+    numberOfKeys: z.number().int().min(1).max(100).default(1),
+    customKey: z.string().trim().min(1).max(128).optional().or(z.literal("")),
+  })
+  .superRefine((val, ctx) => {
+    const expectedProduct = GAME_PRODUCT_MAP[val.game];
+    if (val.product !== undefined && val.product !== expectedProduct) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["product"],
+        message: `Product "${val.product}" is not valid for ${val.game}. Expected "${expectedProduct}".`,
+      });
+    }
+  })
+  .transform((val) => ({
+    ...val,
+    product: val.product ?? GAME_PRODUCT_MAP[val.game],
+  }));
 
-export const generateCredentialsInputSchema = z.object({
-  product: productSchema,
-  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
-  deviceLimit: z.literal(1),
-  expiryDays: expiryDaysPlanSchema,
-  numberOfCredentials: z.number().int().min(1).max(100).default(1),
-  customUsername: z.string().trim().min(1).max(64).optional().or(z.literal("")),
-  customPassword: z.string().min(1).max(128).optional().or(z.literal("")),
-});
+export const generateCredentialsInputSchema = z
+  .object({
+    product: z.enum(PRODUCTS).optional(),
+    game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
+    deviceLimit: z.literal(1),
+    expiryDays: expiryDaysPlanSchema,
+    numberOfCredentials: z.number().int().min(1).max(100).default(1),
+    customUsername: z.string().trim().min(1).max(64).optional().or(z.literal("")),
+    customPassword: z.string().min(1).max(128).optional().or(z.literal("")),
+  })
+  .superRefine((val, ctx) => {
+    const expectedProduct = GAME_PRODUCT_MAP[val.game];
+    if (val.product !== undefined && val.product !== expectedProduct) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["product"],
+        message: `Product "${val.product}" is not valid for ${val.game}. Expected "${expectedProduct}".`,
+      });
+    }
+  })
+  .transform((val) => ({
+    ...val,
+    product: val.product ?? GAME_PRODUCT_MAP[val.game],
+  }));
 
 export const changeUsernameInputSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required").max(256),
