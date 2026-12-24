@@ -142,6 +142,7 @@ export default function AdminUpdates() {
 
   const freefireUpdates = updates?.filter((u) => u.game === "FREE_FIRE") || [];
   const bgmiUpdates = updates?.filter((u) => u.game === "BGMI") || [];
+  const evoUpdates = updates?.filter((u) => u.game === "EVO_REBORN") || [];
 
   const UpdateCard = ({ update }: { update: AppUpdate }) => (
     <Card key={update._id}>
@@ -242,6 +243,24 @@ export default function AdminUpdates() {
         <div className="space-y-3">
           <h2 className="text-sm font-medium flex items-center gap-2">
             <FiSmartphone className="h-4 w-4" />
+            EVO REBORN Updates ({evoUpdates.length})
+          </h2>
+          {isLoading ? (
+            <Card><CardContent className="p-4"><Skeleton className="h-20 w-full" /></CardContent></Card>
+          ) : evoUpdates.length === 0 ? (
+            <Card>
+              <CardContent className="p-6 text-center">
+                <p className="text-sm text-muted-foreground">No updates for EVO REBORN</p>
+              </CardContent>
+            </Card>
+          ) : (
+            evoUpdates.map((update) => <UpdateCard key={update._id} update={update} />)
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-sm font-medium flex items-center gap-2">
+            <FiSmartphone className="h-4 w-4" />
             BGMI Updates ({bgmiUpdates.length})
           </h2>
           {isLoading ? (
@@ -283,6 +302,7 @@ export default function AdminUpdates() {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                        <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
                         <SelectItem value="BGMI">BGMI</SelectItem>
                       </SelectContent>
                     </Select>

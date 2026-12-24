@@ -129,7 +129,7 @@ const resellerApiEndpoints: ApiDocEndpoint[] = [
     method: "POST",
     path: "/api/reseller/keys/generate",
     description:
-      "Generate numeric keys (min 10 digits) for ClerX Pro root / FREE_FIRE. Expiry must be 1, 3, 7, or 30 days (costs 1, 3, 7, or 30 credits per key).",
+      "Generate numeric keys (min 10 digits) for ClerX Pro root (FREE_FIRE) or ClerX Evo (EVO_REBORN). Expiry must be 1, 3, 7, or 30 days (costs 1, 3, 7, or 30 credits per key).",
     request: `{
   "product": "ClerX Pro root",
   "game": "FREE_FIRE",
@@ -829,7 +829,7 @@ function ResellerProfileContent() {
 
                 <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-1 text-xs text-muted-foreground">
                   <p className="font-semibold text-foreground">API Rules & Limits</p>
-                  <p>• Product: <code className="text-foreground">ClerX Pro root</code> · Game: <code className="text-foreground">FREE_FIRE</code> · Device Limit: <code className="text-foreground">1</code></p>
+                  <p>• Products &amp; Games: <code className="text-foreground">ClerX Pro root</code> (<code className="text-foreground">FREE_FIRE</code>) or <code className="text-foreground">ClerX Evo</code> (<code className="text-foreground">EVO_REBORN</code>) · Device Limit: <code className="text-foreground">1</code></p>
                   <p>• Durations & Credits: <code className="text-foreground">1d = 1 cr (₹15)</code>, <code className="text-foreground">3d = 3 cr (₹45)</code>, <code className="text-foreground">7d = 7 cr (₹105)</code>, <code className="text-foreground">30d = 30 cr (₹450)</code></p>
                   <p>• HWID Reset Limit: <code className="text-foreground">1 reset per 24 hours</code> per key/credential (HTTP <code className="text-foreground">429</code> if exceeded)</p>
                   <p>• Pause/Unpause and Account Credential changes are restricted (not permitted via API key)</p>

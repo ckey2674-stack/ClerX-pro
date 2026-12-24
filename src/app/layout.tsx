@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "ClerX Pro | Key Management Panel",
-  description: "ClerX Pro - Admin and Reseller Key Management Panel for FREE FIRE and BGMI",
+  description: "ClerX Pro - Admin and Reseller Key Management Panel for FREE FIRE, EVO REBORN and BGMI",
   icons: {
     icon: [
       { url: "/favicon.ico" },

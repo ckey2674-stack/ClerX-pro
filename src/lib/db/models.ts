@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document } from "mongoose";
 import { DEFAULT_PRODUCT } from "@shared/pricing";
+import type { GameType } from "@shared/schema";
 
 export const MAX_CREDITS = 1000;
 
@@ -41,7 +42,7 @@ export interface IKey extends Document {
   resellerId: mongoose.Types.ObjectId;
   keyValue: string;
   product: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
   deviceLimit: number;
   expiryDays: number;
   createdAt: Date;
@@ -64,7 +65,7 @@ const KeySchema = new Schema<IKey>({
       partialFilterExpression: { keyValue: { $type: "string" } },
     },
   },
-  game: { type: String, enum: ["FREE_FIRE", "BGMI"], required: true },
+  game: { type: String, enum: ["FREE_FIRE", "BGMI", "EVO_REBORN"], required: true },
   product: { type: String, default: DEFAULT_PRODUCT },
   deviceLimit: { type: Number, required: true, min: 1, max: 2 },
   expiryDays: { type: Number, required: true },
@@ -101,7 +102,7 @@ export interface IUserCredential extends Document {
   username: string;
   password: string;
   product: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
   deviceLimit: number;
   expiryDays: number;
   createdAt: Date;
@@ -118,7 +119,7 @@ const UserCredentialSchema = new Schema<IUserCredential>({
   resellerId: { type: Schema.Types.ObjectId, ref: "Reseller", required: true },
   username: { type: String, required: true },
   password: { type: String, required: true },
-  game: { type: String, enum: ["FREE_FIRE", "BGMI"], required: true },
+  game: { type: String, enum: ["FREE_FIRE", "BGMI", "EVO_REBORN"], required: true },
   product: { type: String, default: DEFAULT_PRODUCT },
   deviceLimit: { type: Number, required: true, min: 1, max: 2 },
   expiryDays: { type: Number, required: true },
@@ -160,7 +161,7 @@ export interface IAppUpdate extends Document {
 }
 
 const AppUpdateSchema = new Schema<IAppUpdate>({
-  game: { type: String, enum: ["FREE_FIRE", "BGMI"], required: true },
+  game: { type: String, enum: ["FREE_FIRE", "BGMI", "EVO_REBORN"], required: true },
   version: { type: String, required: true },
   updateUrl: { type: String, required: true },
   buttonName: { type: String, default: "Update" },
@@ -281,7 +282,7 @@ const AuthSessionSchema = new Schema<IAuthSession>({
   keyId: { type: Schema.Types.ObjectId, ref: "Key", default: null },
   credentialId: { type: Schema.Types.ObjectId, ref: "UserCredential", default: null },
   deviceId: { type: String, required: true, index: true },
-  game: { type: String, enum: ["FREE_FIRE", "BGMI"], required: true },
+  game: { type: String, enum: ["FREE_FIRE", "BGMI", "EVO_REBORN"], required: true },
   rootKeyEnc: { type: String, required: true },
   sendChainKeyEnc: { type: String, required: true },
   recvChainKeyEnc: { type: String, required: true },

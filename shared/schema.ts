@@ -34,13 +34,16 @@ export const insertResellerSchema = z.object({
 export type Reseller = z.infer<typeof resellerSchema>;
 export type InsertReseller = z.infer<typeof insertResellerSchema>;
 
+export const GAMES = ["FREE_FIRE", "BGMI", "EVO_REBORN"] as const;
+export type GameType = (typeof GAMES)[number];
+
 // Key Schema
 export const keySchema = z.object({
   _id: z.string(),
   resellerId: z.string(),
   keyValue: z.string(),
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.enum(["FREE_FIRE", "BGMI"]),
+  game: z.enum(GAMES),
   deviceLimit: z.number().min(1).max(2),
   expiryDays: z.number(),
   createdAt: z.date().optional(),
@@ -55,7 +58,7 @@ export const keySchema = z.object({
 
 export const insertKeySchema = z.object({
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.literal("FREE_FIRE"),
+  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
   expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
   numberOfKeys: z.number().min(1).max(100).default(1),
@@ -72,7 +75,7 @@ export const userCredentialSchema = z.object({
   username: z.string(),
   password: z.string(),
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.enum(["FREE_FIRE", "BGMI"]),
+  game: z.enum(GAMES),
   deviceLimit: z.number().min(1).max(2),
   expiryDays: z.number(),
   createdAt: z.date().optional(),
@@ -87,7 +90,7 @@ export const userCredentialSchema = z.object({
 
 export const insertUserCredentialSchema = z.object({
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
-  game: z.literal("FREE_FIRE"),
+  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
   expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
   numberOfCredentials: z.number().min(1).max(100).default(1),
@@ -129,7 +132,7 @@ export type DeviceRegistration = z.infer<typeof deviceRegistrationSchema>;
 // App Update Schema
 export const appUpdateSchema = z.object({
   _id: z.string(),
-  game: z.enum(["FREE_FIRE", "BGMI"]),
+  game: z.enum(GAMES),
   version: z.string(),
   updateUrl: z.string().url(),
   buttonName: z.string().default("Update"),
@@ -182,7 +185,7 @@ export interface ApiResponse<T = unknown> {
 export const keyValidationSchema = z.object({
   key: z.string().min(1, "Key is required"),
   deviceId: z.string().min(1, "Device ID is required"),
-  game: z.enum(["FREE_FIRE", "BGMI"]),
+  game: z.enum(GAMES),
 });
 
 export type KeyValidation = z.infer<typeof keyValidationSchema>;
@@ -192,7 +195,7 @@ export const credentialValidationSchema = z.object({
   username: z.string().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
   deviceId: z.string().min(1, "Device ID is required"),
-  game: z.enum(["FREE_FIRE", "BGMI"]),
+  game: z.enum(GAMES),
 });
 
 export type CredentialValidation = z.infer<typeof credentialValidationSchema>;

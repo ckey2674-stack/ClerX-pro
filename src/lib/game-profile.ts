@@ -1,4 +1,5 @@
 import { sha256 } from "./e2ee-crypto";
+import type { GameType } from "@shared/schema";
 
 // Server-held game profile offsets and target identifiers (never stored in client APK).
 const FREE_FIRE_PROFILE_11351 = {
@@ -135,11 +136,76 @@ const FREE_FIRE_PROFILE_11351 = {
   },
 } as const;
 
-export function buildProfileBlob(game: "FREE_FIRE" | "BGMI"): {
+const EVO_REBORN_PROFILE_10001 = {
+  versionTag: 10001,
+  u32Fields: [
+    393216, // max_pak_bytes
+    262144, // max_feed_bytes
+    2, // feed_stale_sec
+    2, // heartbeat_interval_sec
+    128, // max_players
+    48, // max_boxes
+    48, // max_zombies
+    32, // max_tcs
+  ],
+  strings: [
+    "com.ylhy.evoos.and", // 0: target_pkg
+    "files/Res/Paks/zz_EVO_PlayerFeed_7_P.pak", // 1: pak_rel_path
+    "files/Res/Config", // 2: config_rel_dir
+    "zz_EVO_PlayerFeed_7_P.pak.cx", // 3: pak_asset_name
+    "EVO_FEED_V7", // 4: feed_header
+    "EVO_V7_", // 5: token_prefix
+    "evo_overlay_v7_", // 6: file_prefix
+    "zz_EVO_PlayerFeed_7_P.pak", // 7: pak_name
+  ],
+} as const;
+
+function buildEvoProfileBlob(): {
   blob: Buffer;
   sha256Hex: string;
   targetPkg: string;
 } {
+  const p = EVO_REBORN_PROFILE_10001;
+  const parts: Buffer[] = [];
+
+  // Header: magic ("CXEP" LE = 0x50455843), version = 1, versionTag = 10001
+  const hdr = Buffer.alloc(12);
+  hdr.writeUInt32LE(0x50455843, 0);
+  hdr.writeUInt32LE(1, 4);
+  hdr.writeUInt32LE(p.versionTag, 8);
+  parts.push(hdr);
+
+  const u32Buf = Buffer.alloc(p.u32Fields.length * 4);
+  p.u32Fields.forEach((v, idx) => u32Buf.writeUInt32LE(v >>> 0, idx * 4));
+  parts.push(u32Buf);
+
+  const strCount = Buffer.alloc(2);
+  strCount.writeUInt16LE(p.strings.length, 0);
+  parts.push(strCount);
+
+  for (const s of p.strings) {
+    const sb = Buffer.from(s, "utf8");
+    const lb = Buffer.alloc(2);
+    lb.writeUInt16LE(sb.length, 0);
+    parts.push(lb, sb);
+  }
+
+  const blob = Buffer.concat(parts);
+  return {
+    blob,
+    sha256Hex: sha256(blob).toString("hex"),
+    targetPkg: p.strings[0],
+  };
+}
+
+export function buildProfileBlob(game: GameType): {
+  blob: Buffer;
+  sha256Hex: string;
+  targetPkg: string;
+} {
+  if (game === "EVO_REBORN") {
+    return buildEvoProfileBlob();
+  }
   if (game !== "FREE_FIRE") {
     throw new Error("Unsupported game profile");
   }

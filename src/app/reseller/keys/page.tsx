@@ -396,6 +396,7 @@ function ResellerKeysContent() {
               <SelectContent>
                 <SelectItem value="all">All Games</SelectItem>
                 <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
               </SelectContent>
             </Select>
 

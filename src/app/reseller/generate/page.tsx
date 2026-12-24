@@ -271,7 +271,7 @@ function ResellerGenerateContent() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-foreground">Generate</h1>
-                <p className="text-xs text-muted-foreground">Create ClerX Pro root licenses</p>
+                <p className="text-xs text-muted-foreground">Create ClerX Pro root &amp; ClerX Evo licenses</p>
               </div>
             </div>
             <div className="relative">
@@ -364,7 +364,13 @@ function ResellerGenerateContent() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Game</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            keyForm.setValue("product", val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root");
+                          }}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger className="h-11" data-testid="select-game">
                               <SelectValue placeholder="Select game" />
@@ -372,6 +378,7 @@ function ResellerGenerateContent() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                            <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -582,7 +589,13 @@ function ResellerGenerateContent() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Game</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select
+                          onValueChange={(val) => {
+                            field.onChange(val);
+                            credentialForm.setValue("product", val === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root");
+                          }}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger className="h-11" data-testid="select-cred-game">
                               <SelectValue placeholder="Select game" />
@@ -590,6 +603,7 @@ function ResellerGenerateContent() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                            <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

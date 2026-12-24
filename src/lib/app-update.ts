@@ -1,4 +1,5 @@
 import { AppUpdate } from "@/lib/db/models";
+import type { GameType } from "@shared/schema";
 
 export interface AppUpdateInfo {
   version: string;
@@ -32,7 +33,7 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-export async function getLatestActiveUpdate(game: "FREE_FIRE" | "BGMI"): Promise<AppUpdateInfo | null> {
+export async function getLatestActiveUpdate(game: GameType): Promise<AppUpdateInfo | null> {
   const updates = await AppUpdate.find({ game, isActive: true }).sort({ createdAt: -1 });
   if (!updates || updates.length === 0) return null;
 
@@ -51,7 +52,7 @@ export async function getLatestActiveUpdate(game: "FREE_FIRE" | "BGMI"): Promise
 }
 
 export async function checkForcedUpdate(
-  game: "FREE_FIRE" | "BGMI",
+  game: GameType,
   clientVersion: string | null | undefined
 ): Promise<{ updateRequired: boolean; update: AppUpdateInfo | null }> {
   const latest = await getLatestActiveUpdate(game);

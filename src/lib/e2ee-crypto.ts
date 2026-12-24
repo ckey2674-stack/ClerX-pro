@@ -31,13 +31,42 @@ export function getDaemonBinKey(): Buffer {
   return readHex32Env("DAEMON_BIN_KEY");
 }
 
-export function verifyApkSigningCert(apkSigSha256: string | undefined): boolean {
+function readHex32EnvList(name: string): Buffer[] {
+  const raw = process.env[name]?.trim() || "";
+  if (!raw) return [];
+  const out: Buffer[] = [];
+  for (const part of raw.split(",")) {
+    const val = part.trim();
+    if (/^[0-9a-fA-F]{64}$/.test(val)) {
+      out.push(Buffer.from(val, "hex"));
+    }
+  }
+  return out;
+}
+
+export function verifyApkSigningCert(
+  apkSigSha256: string | undefined,
+  game?: "FREE_FIRE" | "BGMI" | "EVO_REBORN"
+): boolean {
   if (!apkSigSha256 || !/^[0-9a-fA-F]{64}$/.test(apkSigSha256)) {
     return false;
   }
-  const expected = readHex32Env("APK_SIGNING_CERT_SHA256");
   const actual = Buffer.from(apkSigSha256, "hex");
-  return actual.length === 32 && timingSafeEqual(actual, expected);
+  if (actual.length !== 32) {
+    return false;
+  }
+
+  if (game === "EVO_REBORN") {
+    const evoCandidates = readHex32EnvList("EVO_APK_SIGNING_CERT_SHA256");
+    if (evoCandidates.length === 0) {
+      console.error("EVO_APK_SIGNING_CERT_SHA256 environment variable is not configured");
+      return false;
+    }
+    return evoCandidates.some((expected) => timingSafeEqual(actual, expected));
+  }
+
+  const expected = readHex32Env("APK_SIGNING_CERT_SHA256");
+  return timingSafeEqual(actual, expected);
 }
 
 function getServerX25519Priv(): Buffer {

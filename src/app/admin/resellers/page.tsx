@@ -778,6 +778,7 @@ export default function AdminResellers() {
                           <SelectContent>
                             <SelectItem value="all">All Games</SelectItem>
                             <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                            <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
                             <SelectItem value="BGMI">BGMI</SelectItem>
                           </SelectContent>
                         </Select>
@@ -824,7 +825,7 @@ export default function AdminResellers() {
                                         </Button>
                                       </div>
                                       <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                                        <Badge variant="outline" className={`text-[10px] ${key.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
+                                        <Badge variant="outline" className={`text-[10px] ${key.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : key.game === 'EVO_REBORN' ? 'bg-red-500/10 text-red-500 border-red-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
                                           {key.game}
                                         </Badge>
                                         {getStatusBadge(status)}
@@ -985,6 +986,7 @@ export default function AdminResellers() {
                               <SelectContent>
                                 <SelectItem value="all">All Games</SelectItem>
                                 <SelectItem value="FREE_FIRE">FREE FIRE</SelectItem>
+                                <SelectItem value="EVO_REBORN">EVO REBORN</SelectItem>
                                 <SelectItem value="BGMI">BGMI</SelectItem>
                               </SelectContent>
                             </Select>
@@ -1035,7 +1037,7 @@ export default function AdminResellers() {
                                             </Button>
                                           </div>
                                           <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                                            <Badge variant="outline" className={`text-[10px] ${cred.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
+                                            <Badge variant="outline" className={`text-[10px] ${cred.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : cred.game === 'EVO_REBORN' ? 'bg-red-500/10 text-red-500 border-red-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
                                               {cred.game}
                                             </Badge>
                                             {getStatusBadge(status)}
@@ -1468,7 +1470,7 @@ export default function AdminResellers() {
                 </div>
                 <div className="p-3 bg-muted/50 rounded-md">
                   <p className="text-xs text-muted-foreground mb-1">Game</p>
-                  <Badge variant="outline" className={`text-xs ${keyDetailsDialog.key.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
+                  <Badge variant="outline" className={`text-xs ${keyDetailsDialog.key.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : keyDetailsDialog.key.game === 'EVO_REBORN' ? 'bg-red-500/10 text-red-500 border-red-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
                     {keyDetailsDialog.key.game}
                   </Badge>
                 </div>
@@ -1756,7 +1758,7 @@ export default function AdminResellers() {
                 </div>
                 <div className="p-3 bg-muted/50 rounded-md">
                   <p className="text-xs text-muted-foreground mb-1">Game</p>
-                  <Badge variant="outline" className={`text-xs ${credDetailsDialog.credential.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
+                  <Badge variant="outline" className={`text-xs ${credDetailsDialog.credential.game === 'FREE_FIRE' ? 'bg-orange-500/10 text-orange-600 border-orange-500/30' : credDetailsDialog.credential.game === 'EVO_REBORN' ? 'bg-red-500/10 text-red-500 border-red-500/30' : 'bg-blue-500/10 text-blue-600 border-blue-500/30'}`}>
                     {credDetailsDialog.credential.game}
                   </Badge>
                 </div>

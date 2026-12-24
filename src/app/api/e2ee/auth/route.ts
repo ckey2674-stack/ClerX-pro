@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
     }
 
     const authReq = parsedAuth.data;
-    const sigValid = verifyApkSigningCert(authReq.apkSigSha256);
+    const sigValid = verifyApkSigningCert(authReq.apkSigSha256, authReq.game);
     const forcedUpdate = sigValid
       ? await checkForcedUpdate(authReq.game, authReq.appVersion)
       : { updateRequired: false, update: null };
@@ -168,7 +168,7 @@ export async function POST(req: NextRequest) {
           status: licenseRes.status,
           error: licenseRes.error,
         };
-      } else if (authReq.game !== "FREE_FIRE") {
+      } else if (authReq.game !== "FREE_FIRE" && authReq.game !== "EVO_REBORN") {
         respPayload = {
           ok: false,
           status: 400,

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Key, UserCredential, DeviceRegistration, Reseller } from "@/lib/db/models";
+import type { GameType } from "@shared/schema";
 
 export interface LicenseSuccessResult {
   ok: true;
@@ -9,7 +10,7 @@ export interface LicenseSuccessResult {
   expiresAt: Date | null;
   remainingDays: number;
   product: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
   deviceLimit: number;
   devicesUsed: number;
 }
@@ -31,7 +32,7 @@ export type LicenseValidationResult = LicenseSuccessResult | LicenseErrorResult;
 export async function validateKeyLicense(opts: {
   keyValue: string;
   deviceId: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
 }): Promise<LicenseValidationResult> {
   const { keyValue, deviceId, game } = opts;
 
@@ -115,7 +116,7 @@ export async function validateKeyLicense(opts: {
     seller,
     expiresAt: updatedKey?.expiresAt ?? null,
     remainingDays: Math.max(0, remainingDays),
-    product: key.product || "ClerX Pro root",
+    product: key.product || (key.game === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root"),
     game: key.game,
     deviceLimit: key.deviceLimit,
     devicesUsed: updatedKey?.deviceIds.length || 1,
@@ -126,7 +127,7 @@ export async function validateCredentialLicense(opts: {
   username: string;
   password: string;
   deviceId: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
 }): Promise<LicenseValidationResult> {
   const { username, password, deviceId, game } = opts;
 
@@ -212,7 +213,7 @@ export async function validateCredentialLicense(opts: {
     seller,
     expiresAt: updatedCredential?.expiresAt ?? null,
     remainingDays: Math.max(0, remainingDays),
-    product: credential.product || "ClerX Pro root",
+    product: credential.product || (credential.game === "EVO_REBORN" ? "ClerX Evo" : "ClerX Pro root"),
     game: credential.game,
     deviceLimit: credential.deviceLimit,
     devicesUsed: updatedCredential?.deviceIds.length || 1,
@@ -224,7 +225,7 @@ export async function verifyActiveSessionLicense(opts: {
   keyId: mongoose.Types.ObjectId | null;
   credentialId: mongoose.Types.ObjectId | null;
   deviceId: string;
-  game: "FREE_FIRE" | "BGMI";
+  game: GameType;
 }): Promise<
   | { ok: true; seller: string; expiresAt: Date | null; remainingDays: number }
   | { ok: false; reason: string }

@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Re-check APK signing cert, forced app update, and live license status in MongoDB
-    const sigValid = verifyApkSigningCert(parsedPayload.data.apkSigSha256);
+    const sigValid = verifyApkSigningCert(parsedPayload.data.apkSigSha256, session.game);
     const forcedUpdate =
       sigValid && parsedPayload.data.appVersion
         ? await checkForcedUpdate(session.game, parsedPayload.data.appVersion)

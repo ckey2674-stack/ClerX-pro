@@ -24,7 +24,7 @@ const endpoints: Endpoint[] = [
     request: `{
   "key": "YOUR-KEY-HERE",
   "deviceId": "UNIQUE-DEVICE-ID",
-  "game": "FREE_FIRE" | "BGMI"
+  "game": "FREE_FIRE" | "EVO_REBORN" | "BGMI"
 }`,
     response: `{
   "success": true,
@@ -46,7 +46,7 @@ const endpoints: Endpoint[] = [
   "username": "YOUR-USERNAME",
   "password": "YOUR-PASSWORD",
   "deviceId": "UNIQUE-DEVICE-ID",
-  "game": "FREE_FIRE" | "BGMI"
+  "game": "FREE_FIRE" | "EVO_REBORN" | "BGMI"
 }`,
     response: `{
   "success": true,

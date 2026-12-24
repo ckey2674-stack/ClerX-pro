@@ -30,7 +30,7 @@ interface ResellerStats {
 interface RecentKey {
   _id: string;
   keyValue: string;
-  game: 'FREE_FIRE' | 'BGMI';
+  game: 'FREE_FIRE' | 'BGMI' | 'EVO_REBORN';
   deviceLimit: number;
   expiryDays: number;
   createdAt: string;
@@ -44,7 +44,7 @@ interface RecentCredential {
   _id: string;
   username: string;
   password: string;
-  game: 'FREE_FIRE' | 'BGMI';
+  game: 'FREE_FIRE' | 'BGMI' | 'EVO_REBORN';
   deviceLimit: number;
   expiryDays: number;
   createdAt: string;
@@ -347,12 +347,12 @@ function ResellerOverviewContent() {
                         >
                           <div className={`p-2 rounded-lg ${
                             isKey 
-                              ? (item.game === 'FREE_FIRE' ? 'bg-orange-500/10' : 'bg-blue-500/10')
+                              ? (item.game === 'FREE_FIRE' ? 'bg-orange-500/10' : item.game === 'EVO_REBORN' ? 'bg-red-500/10' : 'bg-blue-500/10')
                               : 'bg-purple-500/10'
                           }`}>
                             {isKey ? (
                               <FiKey className={`h-4 w-4 ${
-                                item.game === 'FREE_FIRE' ? 'text-orange-500' : 'text-blue-500'
+                                item.game === 'FREE_FIRE' ? 'text-orange-500' : item.game === 'EVO_REBORN' ? 'text-red-500' : 'text-blue-500'
                               }`} />
                             ) : (
                               <FiUser className="h-4 w-4 text-purple-500" />
@@ -388,7 +388,7 @@ function ResellerOverviewContent() {
                                 {isKey ? 'Key' : 'Cred'}
                               </Badge>
                               <span className="text-[10px] text-muted-foreground">
-                                {item.game === 'FREE_FIRE' ? 'FF' : 'BGMI'} 
+                                {item.game === 'FREE_FIRE' ? 'FF' : item.game === 'EVO_REBORN' ? 'EVO' : 'BGMI'} 
                               </span>
                               <span className="text-[10px] text-muted-foreground">
                                 {item.expiryDays}d

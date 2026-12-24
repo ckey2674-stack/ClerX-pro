@@ -4,7 +4,9 @@ import { z } from "zod";
 import { MAX_CREDITS } from "@/lib/db/models";
 import { PRODUCTS, DEFAULT_PRODUCT } from "@shared/pricing";
 
-export const gameSchema = z.enum(["FREE_FIRE", "BGMI"]);
+import { GAMES, type GameType } from "@shared/schema";
+
+export const gameSchema = z.enum(GAMES);
 export const productSchema = z.enum(PRODUCTS).default(DEFAULT_PRODUCT);
 export const expiryDaysPlanSchema = z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]);
 
@@ -29,7 +31,7 @@ export const banInputSchema = z.object({
 
 export const generateKeysInputSchema = z.object({
   product: productSchema,
-  game: z.literal("FREE_FIRE"),
+  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
   expiryDays: expiryDaysPlanSchema,
   numberOfKeys: z.number().int().min(1).max(100).default(1),
@@ -38,7 +40,7 @@ export const generateKeysInputSchema = z.object({
 
 export const generateCredentialsInputSchema = z.object({
   product: productSchema,
-  game: z.literal("FREE_FIRE"),
+  game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
   expiryDays: expiryDaysPlanSchema,
   numberOfCredentials: z.number().int().min(1).max(100).default(1),

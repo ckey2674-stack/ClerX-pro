@@ -1,4 +1,4 @@
-export const PRODUCTS = ["ClerX Pro root"] as const;
+export const PRODUCTS = ["ClerX Pro root", "ClerX Evo"] as const;
 export type ProductName = (typeof PRODUCTS)[number];
 export const DEFAULT_PRODUCT: ProductName = "ClerX Pro root";
 
