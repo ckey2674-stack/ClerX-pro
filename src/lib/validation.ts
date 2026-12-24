@@ -2,13 +2,17 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_CREDITS } from "@/lib/db/models";
-import { PRODUCTS, DEFAULT_PRODUCT } from "@shared/pricing";
+import { PRODUCTS, DEFAULT_PRODUCT, CREDIT_VALUE_INR, roundCredits } from "@shared/pricing";
 
 import { GAMES, type GameType } from "@shared/schema";
 
 export const gameSchema = z.enum(GAMES);
 export const productSchema = z.enum(PRODUCTS).default(DEFAULT_PRODUCT);
-export const expiryDaysPlanSchema = z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]);
+export const expiryDaysPlanSchema = z
+  .number()
+  .int()
+  .min(1, "Duration must be at least 1 day")
+  .max(3650, "Duration cannot exceed 3650 days");
 
 export const loginInputSchema = z.object({
   username: z.string().trim().min(1, "Username is required").max(128),
@@ -57,6 +61,39 @@ export const changePasswordInputSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required").max(256),
   newPassword: z.string().min(6, "New password must be at least 6 characters").max(256),
 });
+
+export const upsertPricingPlanInputSchema = z
+  .object({
+    game: gameSchema,
+    days: expiryDaysPlanSchema,
+    label: z.string().trim().max(64).optional().or(z.literal("")),
+    marketPriceInr: z.number().finite().min(0, "Price must be >= 0").max(1000000),
+    resellerCostInr: z.number().finite().min(0, "Reseller price must be >= 0").max(1000000),
+    credits: z.number().finite().min(0, "Credits must be >= 0").max(100000).optional(),
+    isActive: z.boolean().default(true),
+  })
+  .transform((val) => ({
+    ...val,
+    credits:
+      val.credits !== undefined
+        ? roundCredits(val.credits)
+        : roundCredits(val.resellerCostInr / CREDIT_VALUE_INR),
+  }));
+
+export const updatePricingPlanInputSchema = z
+  .object({
+    game: gameSchema.optional(),
+    days: expiryDaysPlanSchema.optional(),
+    label: z.string().trim().max(64).optional().or(z.literal("")),
+    marketPriceInr: z.number().finite().min(0, "Price must be >= 0").max(1000000).optional(),
+    resellerCostInr: z.number().finite().min(0, "Reseller price must be >= 0").max(1000000).optional(),
+    credits: z.number().finite().min(0, "Credits must be >= 0").max(100000).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .transform((val) => ({
+    ...val,
+    credits: val.credits !== undefined ? roundCredits(val.credits) : undefined,
+  }));
 
 export const appUpdateInputSchema = z.object({
   game: gameSchema,

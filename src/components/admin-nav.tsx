@@ -12,6 +12,7 @@ import {
   FiLogOut,
   FiActivity,
   FiMenu,
+  FiDollarSign,
 } from "react-icons/fi";
 import { useAdminAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -20,10 +21,11 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 const mainNavItems = [
   { path: "/admin", icon: FiHome, label: "Overview" },
   { path: "/admin/resellers", icon: FiUsers, label: "Resellers" },
-  { path: "/admin/tokens", icon: FiGift, label: "Tokens" },
+  { path: "/admin/pricing", icon: FiDollarSign, label: "Pricing" },
 ];
 
 const menuNavItems = [
+  { path: "/admin/tokens", icon: FiGift, label: "Tokens" },
   { path: "/admin/logs", icon: FiActivity, label: "Logs" },
   { path: "/admin/updates", icon: FiDownloadCloud, label: "Updates" },
   { path: "/admin/backup", icon: FiDatabase, label: "Backup" },
@@ -33,6 +35,7 @@ const menuNavItems = [
 const allNavItems = [
   { path: "/admin", icon: FiHome, label: "Overview" },
   { path: "/admin/resellers", icon: FiUsers, label: "Resellers" },
+  { path: "/admin/pricing", icon: FiDollarSign, label: "Pricing" },
   { path: "/admin/tokens", icon: FiGift, label: "Tokens" },
   { path: "/admin/logs", icon: FiActivity, label: "Logs" },
   { path: "/admin/updates", icon: FiDownloadCloud, label: "Updates" },

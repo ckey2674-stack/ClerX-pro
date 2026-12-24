@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -39,9 +39,19 @@ import {
   DEFAULT_PRODUCT,
   ALLOWED_EXPIRY_DAYS,
   RESELLER_PRICING_PLANS,
-  calculateGenerationCost,
+  calculatePlanCost,
+  roundCredits,
+  type GamePricingPlan,
 } from "@shared/pricing";
 import { ResellerRoute } from "@/components/route-guards";
+
+interface PricingApiResponse {
+  success: boolean;
+  version: number;
+  updatedAt: string;
+  creditValueInr: number;
+  plans: GamePricingPlan[];
+}
 
 interface GeneratedKey {
   keyValue: string;
@@ -76,6 +86,13 @@ function ResellerGenerateContent() {
     queryKey: ["/api/reseller/credits"],
   });
 
+  const { data: pricingData } = useQuery<PricingApiResponse>({
+    queryKey: ["/api/pricing"],
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 5000,
+  });
+
   const keyForm = useForm<InsertKey>({
     resolver: zodResolver(insertKeySchema),
     defaultValues: {
@@ -101,14 +118,65 @@ function ResellerGenerateContent() {
     },
   });
 
+  const keyGame = keyForm.watch("game");
   const numberOfKeys = keyForm.watch("numberOfKeys");
   const keyExpiryDays = keyForm.watch("expiryDays");
+  const credGame = credentialForm.watch("game");
   const numberOfCredentials = credentialForm.watch("numberOfCredentials");
   const credExpiryDays = credentialForm.watch("expiryDays");
 
-  const credits = currentCredits?.credits ?? reseller?.credits ?? 0;
-  const keyCost = calculateGenerationCost(keyExpiryDays, numberOfKeys || 1);
-  const credCost = calculateGenerationCost(credExpiryDays, numberOfCredentials || 1);
+  const getFallbackPlansForGame = (g: "FREE_FIRE" | "EVO_REBORN"): GamePricingPlan[] =>
+    ALLOWED_EXPIRY_DAYS.map((d) => ({
+      game: g,
+      days: d,
+      label: RESELLER_PRICING_PLANS[d].label,
+      marketPriceInr: RESELLER_PRICING_PLANS[d].marketPriceInr,
+      resellerCostInr: RESELLER_PRICING_PLANS[d].resellerCostInr,
+      credits: RESELLER_PRICING_PLANS[d].credits,
+      discountPercent: RESELLER_PRICING_PLANS[d].discountPercent,
+      isActive: true,
+    }));
+
+  const keyPlans = useMemo(() => {
+    if (pricingData?.plans) {
+      return pricingData.plans
+        .filter((p) => p.game === keyGame && p.isActive)
+        .sort((a, b) => a.days - b.days);
+    }
+    return getFallbackPlansForGame(keyGame);
+  }, [pricingData, keyGame]);
+
+  const credPlans = useMemo(() => {
+    if (pricingData?.plans) {
+      return pricingData.plans
+        .filter((p) => p.game === credGame && p.isActive)
+        .sort((a, b) => a.days - b.days);
+    }
+    return getFallbackPlansForGame(credGame);
+  }, [pricingData, credGame]);
+
+  useEffect(() => {
+    if (keyPlans.length > 0 && !keyPlans.some((p) => p.days === keyExpiryDays)) {
+      keyForm.setValue("expiryDays", keyPlans[0].days);
+    }
+  }, [keyPlans, keyExpiryDays, keyForm]);
+
+  useEffect(() => {
+    if (credPlans.length > 0 && !credPlans.some((p) => p.days === credExpiryDays)) {
+      credentialForm.setValue("expiryDays", credPlans[0].days);
+    }
+  }, [credPlans, credExpiryDays, credentialForm]);
+
+  const selectedKeyPlan = keyPlans.find((p) => p.days === keyExpiryDays) ?? keyPlans[0] ?? null;
+  const selectedCredPlan = credPlans.find((p) => p.days === credExpiryDays) ?? credPlans[0] ?? null;
+
+  const credits = roundCredits(currentCredits?.credits ?? reseller?.credits ?? 0);
+  const keyCost = selectedKeyPlan
+    ? calculatePlanCost(selectedKeyPlan, numberOfKeys || 1)
+    : null;
+  const credCost = selectedCredPlan
+    ? calculatePlanCost(selectedCredPlan, numberOfCredentials || 1)
+    : null;
 
   const generateKeyMutation = useMutation({
     mutationFn: async (data: InsertKey) => {
@@ -130,10 +198,10 @@ function ResellerGenerateContent() {
         description: `Successfully generated ${data.keys.length} key(s) (${data.creditsUsed} credits used)`,
       });
       keyForm.reset({
-        product: DEFAULT_PRODUCT,
-        game: "FREE_FIRE",
+        product: keyForm.getValues("product"),
+        game: keyForm.getValues("game"),
         deviceLimit: 1,
-        expiryDays: 1,
+        expiryDays: selectedKeyPlan?.days ?? 1,
         numberOfKeys: 1,
         customKey: "",
       });
@@ -167,10 +235,10 @@ function ResellerGenerateContent() {
         description: `Successfully generated ${data.credentials.length} credential(s) (${data.creditsUsed} credits used)`,
       });
       credentialForm.reset({
-        product: DEFAULT_PRODUCT,
-        game: "FREE_FIRE",
+        product: credentialForm.getValues("product"),
+        game: credentialForm.getValues("game"),
         deviceLimit: 1,
-        expiryDays: 1,
+        expiryDays: selectedCredPlan?.days ?? 1,
         numberOfCredentials: 1,
         customUsername: "",
         customPassword: "",
@@ -205,7 +273,16 @@ function ResellerGenerateContent() {
   };
 
   const onKeySubmit = (data: InsertKey) => {
-    const { totalCredits } = calculateGenerationCost(data.expiryDays, data.numberOfKeys || 1);
+    const plan = keyPlans.find((p) => p.days === data.expiryDays);
+    if (!plan) {
+      toast({
+        title: "Plan Unavailable",
+        description: `No active pricing tier for ${data.expiryDays}d on ${data.game}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    const { totalCredits } = calculatePlanCost(plan, data.numberOfKeys || 1);
     if (totalCredits > credits) {
       toast({
         title: "Insufficient Credits",
@@ -218,8 +295,17 @@ function ResellerGenerateContent() {
   };
 
   const onCredentialSubmit = (data: InsertUserCredential) => {
-    const { totalCredits } = calculateGenerationCost(
-      data.expiryDays,
+    const plan = credPlans.find((p) => p.days === data.expiryDays);
+    if (!plan) {
+      toast({
+        title: "Plan Unavailable",
+        description: `No active pricing tier for ${data.expiryDays}d on ${data.game}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    const { totalCredits } = calculatePlanCost(
+      plan,
       data.numberOfCredentials || 1
     );
     if (totalCredits > credits) {
@@ -239,26 +325,38 @@ function ResellerGenerateContent() {
     setGeneratedCredentials([]);
   };
 
-  const renderPricingSummary = (cost: ReturnType<typeof calculateGenerationCost>, qty: number) => (
-    <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1.5 text-xs">
-      <div className="flex items-center justify-between">
-        <span className="text-muted-foreground">Reseller Rate ({cost.discountPercent}% off)</span>
-        <span className="font-semibold text-primary">
-          {cost.unitCredits} Credit{cost.unitCredits > 1 ? "s" : ""} (₹{cost.unitResellerInr}) / key
-        </span>
+  const renderPricingSummary = (
+    cost: ReturnType<typeof calculatePlanCost> | null,
+    qty: number
+  ) => {
+    if (!cost) {
+      return (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
+          No active pricing tiers configured for this game. Ask admin to enable a tier.
+        </div>
+      );
+    }
+    return (
+      <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1.5 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="text-muted-foreground">Reseller Rate ({cost.discountPercent}% off)</span>
+          <span className="font-semibold text-primary">
+            {cost.unitCredits} Credit{cost.unitCredits !== 1 ? "s" : ""} (₹{cost.unitResellerInr}) / key
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-muted-foreground">Market Value ({qty}×)</span>
+          <span className="text-muted-foreground line-through">₹{cost.totalMarketInr}</span>
+        </div>
+        <div className="flex items-center justify-between border-t border-primary/15 pt-1.5">
+          <span className="font-medium text-foreground">Total Cost</span>
+          <span className="font-bold text-sm text-primary">
+            {cost.totalCredits} Credit{cost.totalCredits !== 1 ? "s" : ""} (₹{cost.totalResellerInr}) · Save ₹{cost.savingsInr}
+          </span>
+        </div>
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-muted-foreground">Market Value ({qty}×)</span>
-        <span className="text-muted-foreground line-through">₹{cost.totalMarketInr}</span>
-      </div>
-      <div className="flex items-center justify-between border-t border-primary/15 pt-1.5">
-        <span className="font-medium text-foreground">Total Cost</span>
-        <span className="font-bold text-sm text-primary">
-          {cost.totalCredits} Credit{cost.totalCredits > 1 ? "s" : ""} (₹{cost.totalResellerInr}) · Save ₹{cost.savingsInr}
-        </span>
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background pb-20">
@@ -429,22 +527,19 @@ function ResellerGenerateContent() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="w-[var(--radix-select-trigger-width)]">
-                            {ALLOWED_EXPIRY_DAYS.map((days) => {
-                              const plan = RESELLER_PRICING_PLANS[days];
-                              return (
-                                <SelectItem
-                                  key={days}
-                                  value={days.toString()}
-                                  className="whitespace-normal leading-snug"
-                                >
-                                  {plan.label} — {plan.credits} Cr (₹{plan.resellerCostInr} · MRP ₹{plan.marketPriceInr})
-                                </SelectItem>
-                              );
-                            })}
+                            {keyPlans.map((plan) => (
+                              <SelectItem
+                                key={`${plan.game}-${plan.days}`}
+                                value={plan.days.toString()}
+                                className="whitespace-normal leading-snug"
+                              >
+                                {plan.label} — {plan.credits} Cr (₹{plan.resellerCostInr} · MRP ₹{plan.marketPriceInr})
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormDescription className="text-xs">
-                          Key expires after first use (1 Credit = ₹15 · 50% reseller discount)
+                          Live {keyGame} pricing · {selectedKeyPlan ? `${selectedKeyPlan.discountPercent}% reseller discount` : "Select an active duration"}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -493,7 +588,7 @@ function ResellerGenerateContent() {
                           </Button>
                         </div>
                         <FormDescription className="text-xs">
-                          Generate 1-100 keys at once (costs {keyCost.totalCredits} credit{keyCost.totalCredits > 1 ? "s" : ""})
+                          Generate 1-100 keys at once (costs {keyCost?.totalCredits ?? 0} credit{(keyCost?.totalCredits ?? 0) !== 1 ? "s" : ""})
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -527,7 +622,11 @@ function ResellerGenerateContent() {
                   <Button
                     type="submit"
                     className="w-full h-11"
-                    disabled={generateKeyMutation.isPending || credits < keyCost.totalCredits}
+                    disabled={
+                      generateKeyMutation.isPending ||
+                      !keyCost ||
+                      credits < keyCost.totalCredits
+                    }
                     data-testid="button-generate"
                   >
                     {generateKeyMutation.isPending ? (
@@ -538,7 +637,7 @@ function ResellerGenerateContent() {
                     ) : (
                       <>
                         <FiKey className="mr-2 h-4 w-4" />
-                        Generate {numberOfKeys} Key{(numberOfKeys || 1) > 1 ? "s" : ""} ({keyCost.totalCredits} Credit{keyCost.totalCredits > 1 ? "s" : ""})
+                        Generate {numberOfKeys} Key{(numberOfKeys || 1) > 1 ? "s" : ""} ({keyCost?.totalCredits ?? 0} Credit{(keyCost?.totalCredits ?? 0) !== 1 ? "s" : ""})
                       </>
                     )}
                   </Button>
@@ -654,22 +753,19 @@ function ResellerGenerateContent() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent className="w-[var(--radix-select-trigger-width)]">
-                            {ALLOWED_EXPIRY_DAYS.map((days) => {
-                              const plan = RESELLER_PRICING_PLANS[days];
-                              return (
-                                <SelectItem
-                                  key={days}
-                                  value={days.toString()}
-                                  className="whitespace-normal leading-snug"
-                                >
-                                  {plan.label} — {plan.credits} Cr (₹{plan.resellerCostInr} · MRP ₹{plan.marketPriceInr})
-                                </SelectItem>
-                              );
-                            })}
+                            {credPlans.map((plan) => (
+                              <SelectItem
+                                key={`${plan.game}-${plan.days}`}
+                                value={plan.days.toString()}
+                                className="whitespace-normal leading-snug"
+                              >
+                                {plan.label} — {plan.credits} Cr (₹{plan.resellerCostInr} · MRP ₹{plan.marketPriceInr})
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormDescription className="text-xs">
-                          Credential expires after first use (1 Credit = ₹15 · 50% reseller discount)
+                          Live {credGame} pricing · {selectedCredPlan ? `${selectedCredPlan.discountPercent}% reseller discount` : "Select an active duration"}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -718,7 +814,7 @@ function ResellerGenerateContent() {
                           </Button>
                         </div>
                         <FormDescription className="text-xs">
-                          Generate 1-100 credentials at once (costs {credCost.totalCredits} credit{credCost.totalCredits > 1 ? "s" : ""})
+                          Generate 1-100 credentials at once (costs {credCost?.totalCredits ?? 0} credit{(credCost?.totalCredits ?? 0) !== 1 ? "s" : ""})
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -774,7 +870,9 @@ function ResellerGenerateContent() {
                     type="submit"
                     className="w-full h-11"
                     disabled={
-                      generateCredentialMutation.isPending || credits < credCost.totalCredits
+                      generateCredentialMutation.isPending ||
+                      !credCost ||
+                      credits < credCost.totalCredits
                     }
                     data-testid="button-generate-cred"
                   >
@@ -787,7 +885,7 @@ function ResellerGenerateContent() {
                       <>
                         <FiUser className="mr-2 h-4 w-4" />
                         Generate {numberOfCredentials} Credential
-                        {(numberOfCredentials || 1) > 1 ? "s" : ""} ({credCost.totalCredits} Credit{credCost.totalCredits > 1 ? "s" : ""})
+                        {(numberOfCredentials || 1) > 1 ? "s" : ""} ({credCost?.totalCredits ?? 0} Credit{(credCost?.totalCredits ?? 0) !== 1 ? "s" : ""})
                       </>
                     )}
                   </Button>

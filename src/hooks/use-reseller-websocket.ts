@@ -65,6 +65,9 @@ export function useResellerWebSocket() {
           } else if (data.type === "AUTH_SUCCESS") {
             setIsConnected(true);
             reconnectAttemptsRef.current = 0;
+            queryClient.invalidateQueries({ queryKey: ["/api/pricing"] });
+          } else if (data.type === "PRICING_UPDATED") {
+            queryClient.invalidateQueries({ queryKey: ["/api/pricing"] });
           }
         } catch {
           // Ignore malformed event payloads

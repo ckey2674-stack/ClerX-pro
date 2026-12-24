@@ -4,7 +4,8 @@ import { Reseller, Key, AuditLog } from "@/lib/db/models";
 import { verifyResellerToken } from "@/lib/server-auth";
 import { generateKey } from "@/lib/generators";
 import { generateKeysInputSchema, parseJsonBody } from "@/lib/validation";
-import { calculateGenerationCost } from "@shared/pricing";
+import { calculatePlanCost, roundCredits } from "@shared/pricing";
+import { getActivePricingPlan } from "@/lib/pricing-store";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,20 @@ export async function POST(req: NextRequest) {
 
     const { product, game, deviceLimit, expiryDays, numberOfKeys, customKey } = parsed.data;
     const resellerId = auth.resellerId;
-    const { totalCredits } = calculateGenerationCost(expiryDays, numberOfKeys);
 
     await connectDB();
+
+    const activePlan = await getActivePricingPlan(game, expiryDays);
+    if (!activePlan) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Duration ${expiryDays}d is not currently available for ${game}`,
+        },
+        { status: 400 }
+      );
+    }
+    const { totalCredits } = calculatePlanCost(activePlan, numberOfKeys);
 
     const normalizedCustomKey = customKey && customKey.trim().length > 0 ? customKey.trim() : undefined;
     let candidateValues: string[] = [];
@@ -115,10 +127,12 @@ export async function POST(req: NextRequest) {
           expiryDays: key.expiryDays,
         })),
         creditsUsed: totalCredits,
-        remainingCredits: updatedReseller.credits,
+        remainingCredits: roundCredits(updatedReseller.credits),
       });
     } catch (insertErr: any) {
-      await Reseller.findByIdAndUpdate(resellerId, { $inc: { credits: totalCredits } });
+      if (totalCredits > 0) {
+        await Reseller.findByIdAndUpdate(resellerId, { $inc: { credits: totalCredits } });
+      }
       if (insertErr?.code === 11000) {
         return NextResponse.json(
           { success: false, error: "Duplicate key encountered. Please try again." },

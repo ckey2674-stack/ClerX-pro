@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 import { connectDB } from "@/lib/db/mongodb";
-import { Reseller } from "@/lib/db/models";
+import { PricingMeta, Reseller } from "@/lib/db/models";
 import { getJwtSecret } from "@/lib/server-auth";
 import { addResellerListener } from "@/lib/events";
+import { getPricingRevision } from "@/lib/pricing-store";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function GET(req: NextRequest) {
   }
 
   let resellerId: string;
+  let initialPricingVersion = 1;
   try {
     const decoded = jwt.verify(token, getJwtSecret()) as {
       id: string;
@@ -54,45 +56,79 @@ export async function GET(req: NextRequest) {
       });
     }
     resellerId = decoded.id;
+    initialPricingVersion = (await getPricingRevision()).version;
   } catch {
     return new Response("Invalid token", { status: 401 });
   }
 
   const encoder = new TextEncoder();
   let cleanup: (() => void) | null = null;
-  let heartbeat: NodeJS.Timeout | null = null;
+  let poller: NodeJS.Timeout | null = null;
+  let closed = false;
+  let lastPricingVersion = initialPricingVersion;
+  let tick = 0;
+
+  const stopStream = () => {
+    closed = true;
+    if (poller) {
+      clearInterval(poller);
+      poller = null;
+    }
+    if (cleanup) {
+      cleanup();
+      cleanup = null;
+    }
+  };
 
   const stream = new ReadableStream({
     start(controller) {
       const send = (payload: unknown) => {
+        if (closed) return;
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
       };
 
-      send({ type: "AUTH_SUCCESS" });
+      send({ type: "AUTH_SUCCESS", pricingVersion: lastPricingVersion });
 
       cleanup = addResellerListener(resellerId, (payload) => {
+        if (payload.type === "PRICING_UPDATED" && typeof payload.version === "number") {
+          if (payload.version <= lastPricingVersion) return;
+          lastPricingVersion = payload.version;
+        }
         send(payload);
         if (payload.type === "FORCE_LOGOUT") {
-          if (heartbeat) clearInterval(heartbeat);
-          if (cleanup) cleanup();
+          stopStream();
           try {
             controller.close();
           } catch {}
         }
       });
 
-      heartbeat = setInterval(() => {
+      // Poll DB revision every 3s so multi-instance/serverless deployments push pricing changes in real time
+      poller = setInterval(async () => {
+        if (closed) return;
+        tick += 1;
         try {
-          controller.enqueue(encoder.encode(`: ping\n\n`));
+          const meta = await PricingMeta.findOne({ key: "pricing" })
+            .select("version")
+            .lean<{ version?: number }>();
+          const curVersion = meta?.version ?? lastPricingVersion;
+          if (curVersion > lastPricingVersion) {
+            lastPricingVersion = curVersion;
+            send({ type: "PRICING_UPDATED", version: curVersion });
+          } else if (tick % 8 === 0) {
+            controller.enqueue(encoder.encode(`: ping\n\n`));
+          }
         } catch {
-          if (heartbeat) clearInterval(heartbeat);
-          if (cleanup) cleanup();
+          try {
+            controller.enqueue(encoder.encode(`: ping\n\n`));
+          } catch {
+            stopStream();
+          }
         }
-      }, 25000);
+      }, 3000);
     },
     cancel() {
-      if (heartbeat) clearInterval(heartbeat);
-      if (cleanup) cleanup();
+      stopStream();
     },
   });
 

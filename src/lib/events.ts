@@ -1,4 +1,4 @@
-type ResellerEventListener = (payload: { type: string; reason?: string }) => void;
+type ResellerEventListener = (payload: { type: string; reason?: string; version?: number }) => void;
 
 declare global {
   // eslint-disable-next-line no-var
@@ -41,4 +41,20 @@ export function broadcastCredentialChange(resellerId: string) {
     }
   });
   resellerListeners.delete(resellerId);
+}
+
+export function broadcastPricingUpdated(version: number) {
+  const payload = {
+    type: "PRICING_UPDATED",
+    version,
+  };
+  resellerListeners.forEach((listeners) => {
+    listeners.forEach((listener) => {
+      try {
+        listener(payload);
+      } catch {
+        // Ignore closed stream listeners
+      }
+    });
+  });
 }

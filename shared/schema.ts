@@ -60,7 +60,7 @@ export const insertKeySchema = z.object({
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
   game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
-  expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
+  expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
   numberOfKeys: z.number().min(1).max(100).default(1),
   customKey: z.string().optional(),
 });
@@ -92,7 +92,7 @@ export const insertUserCredentialSchema = z.object({
   product: z.enum(PRODUCTS).default(DEFAULT_PRODUCT),
   game: z.enum(["FREE_FIRE", "EVO_REBORN"]),
   deviceLimit: z.literal(1),
-  expiryDays: z.union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)]),
+  expiryDays: z.number().int().min(1, "Duration must be at least 1 day").max(3650, "Duration cannot exceed 3650 days"),
   numberOfCredentials: z.number().min(1).max(100).default(1),
   customUsername: z.string().optional(),
   customPassword: z.string().optional(),

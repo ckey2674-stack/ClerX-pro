@@ -8,6 +8,7 @@ import {
   ReferralToken,
   AppUpdate,
   DeviceRegistration,
+  GamePricing,
   BackupHistory,
   AuditLog,
 } from "@/lib/db/models";
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
 
   try {
     await connectDB();
-    const [admins, resellers, keys, userCredentials, referralTokens, appUpdates, deviceRegistrations] =
+    const [admins, resellers, keys, userCredentials, referralTokens, appUpdates, deviceRegistrations, gamePricing] =
       await Promise.all([
         Admin.find().select("-password"),
         Reseller.find().select("-password"),
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest) {
         ReferralToken.find(),
         AppUpdate.find(),
         DeviceRegistration.find(),
+        GamePricing.find().sort({ game: 1, days: 1 }),
       ]);
 
     const backupData = {
@@ -40,6 +42,7 @@ export async function GET(req: NextRequest) {
       referralTokens,
       appUpdates,
       deviceRegistrations,
+      gamePricing,
       exportedAt: new Date().toISOString(),
     };
 

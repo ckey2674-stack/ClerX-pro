@@ -300,6 +300,44 @@ const AuthSessionSchema = new Schema<IAuthSession>({
   createdAt: { type: Date, default: Date.now },
 });
 
+export interface IGamePricing extends Document {
+  game: GameType;
+  days: number;
+  label: string;
+  marketPriceInr: number;
+  resellerCostInr: number;
+  credits: number;
+  isActive: boolean;
+  updatedAt: Date;
+}
+
+const GamePricingSchema = new Schema<IGamePricing>({
+  game: { type: String, enum: ["FREE_FIRE", "BGMI", "EVO_REBORN"], required: true },
+  days: { type: Number, required: true, min: 1, max: 3650 },
+  label: { type: String, required: true },
+  marketPriceInr: { type: Number, required: true, min: 0 },
+  resellerCostInr: { type: Number, required: true, min: 0 },
+  credits: { type: Number, required: true, min: 0 },
+  isActive: { type: Boolean, default: true },
+  updatedAt: { type: Date, default: Date.now },
+});
+
+GamePricingSchema.index({ game: 1, days: 1 }, { unique: true });
+
+export interface IPricingMeta extends Document {
+  key: string;
+  version: number;
+  initialized: boolean;
+  updatedAt: Date;
+}
+
+const PricingMetaSchema = new Schema<IPricingMeta>({
+  key: { type: String, required: true, unique: true },
+  version: { type: Number, default: 1 },
+  initialized: { type: Boolean, default: true },
+  updatedAt: { type: Date, default: Date.now },
+});
+
 export const Admin = mongoose.models.Admin || mongoose.model<IAdmin>("Admin", AdminSchema);
 export const Reseller = mongoose.models.Reseller || mongoose.model<IReseller>("Reseller", ResellerSchema);
 export const Key = mongoose.models.Key || mongoose.model<IKey>("Key", KeySchema);
@@ -321,3 +359,7 @@ export const E2eePreKey =
   mongoose.models.E2eePreKey || mongoose.model<IE2eePreKey>("E2eePreKey", E2eePreKeySchema);
 export const AuthSession =
   mongoose.models.AuthSession || mongoose.model<IAuthSession>("AuthSession", AuthSessionSchema);
+export const GamePricing =
+  mongoose.models.GamePricing || mongoose.model<IGamePricing>("GamePricing", GamePricingSchema);
+export const PricingMeta =
+  mongoose.models.PricingMeta || mongoose.model<IPricingMeta>("PricingMeta", PricingMetaSchema);
